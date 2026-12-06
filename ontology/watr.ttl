@@ -158,7 +158,7 @@ watr:includesProcess
 # belongs to s223:hasRole: a primary and a secondary clarifier share their
 # treatment objective and their process, and differ in their role.
 #
-# See docs/explanation/equipment_function.md.
+# See docs/model/treatment-function.md.
 watr:hasTreatmentObjective
     a rdf:Property ;
     rdfs:label "has treatment objective" ;
@@ -197,7 +197,7 @@ watr:achievesTreatmentObjective
 watr:targetsConstituent
     a rdf:Property ;
     rdfs:label "targets constituent" ;
-    rdfs:comment "Relates a treatment objective to the constituent it removes, converts or controls. An explicit target takes precedence over ancestor targets; without one, use the nearest declaring ancestor on each inheritance branch. See the constituent query in docs/guides/querying_treatment_function.md." ;
+    rdfs:comment "Relates a treatment objective to the constituent it removes, converts or controls. An explicit target takes precedence over ancestor targets; without one, use the nearest declaring ancestor on each inheritance branch. See the constituent query in docs/lifecycle/querying.md." ;
 .
 
 # The consumer of watr:achievesTreatmentObjective is watr:ProcessObjectiveRule in

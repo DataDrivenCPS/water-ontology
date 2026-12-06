@@ -1,28 +1,49 @@
 # Notes for coding agents
 
-## Writing explanation pages (`docs/explanation/`)
+Edit source ontology modules in `ontology/`; never edit `build/`. See
+`CONTRIBUTING.md` for module layout, URI/deprecation rules, and release steps.
 
-An explanation page describes how a part of the ontology is modeled and checked.
-Root it in the SHACL shapes, not in prose about the domain.
+## Dependencies, inference, and validation (OntoEnv + Shifty)
 
-For each topic, use these three subsections, in order:
+Use `uv` for all commands. OntoEnv (`.ontoenv/`, offline by default) resolves
+`owl:imports` across `ontology/` and `libraries/` (ASHRAE 223P, QUDT, SHACL).
 
-1. **Requirements** (or **Definitions** for pure vocabulary, **Modeling** for
-   modeler-facing relations). Summarize the shape: which class, which property,
-   how many of what type. Use a table when several classes are compared, and
-   include a "Subclass of" column so inheritance is explicit. Read the shape in
-   `ontology/` rather than describing it from memory.
-2. **Rationale.** The modeling reason the requirement exists, in domain terms.
-   Do not explain SHACL mechanics here, such as "one port cannot fill both slots".
-3. **Validation.** Every validation rule behind it: the shape name, its
-   severity, what it checks and what it deliberately does not. Name any SHACL-AF
-   rule, inference step or workaround that applies, and what it does. If nothing
-   is validated, say so in one line.
+```sh
+make build-ontology             # updates .ontoenv and compiles build/watr*.ttl
+make test                       # compiles ontology and runs pytest suite
+uv run ontoenv update           # refresh .ontoenv after adding/re-pointing modules
+uv run ontoenv closure https://watermetadata.org/ontology/watr /tmp/watr-closure.ttl
+uv run shifty infer --shapes /tmp/watr-closure.ttl --data examples/a2o-train.ttl
+uv run shifty validate --shapes /tmp/watr-closure.ttl --data examples/a2o-train.ttl --minimum-severity warning
+```
 
-Keep it terse and direct. Link the conforming and nonconforming examples. Quote
-the shape's own `sh:message` wording where it helps. Do not state anything the
-shapes do not enforce as if they did.
+In Python, resolve imports with `OntoEnv.connect(".", read_only=True)` and run
+`shifty.infer` / `shifty.validate` (see `docs/lifecycle/quickstart.md` and
+`docs/lifecycle/inference-and-validation.md`).
 
-After editing the ontology, regenerate the reference docs with
-`make reference-docs`, and update any explanation page that describes the changed
-shape.
+## Documentation (`docs/`)
+
+Docs follow the progressive, example-driven style of
+[docs.brickschema.org](https://docs.brickschema.org/):
+
+- `docs/model/` — Core data model, simple to complex.
+- `docs/lifecycle/` — Authoring, inference/validation, querying, extending.
+- `docs/patterns/` — Worked modeling patterns backed by `examples/`.
+- `docs/reference/` — Generated vocabulary docs (do not hand-edit).
+
+Preferences:
+- Motivate concepts first, start with minimal Turtle and build up, and define
+  terms when first used.
+- Ground every claim in `ontology/`; do not state rules the shapes do not
+  enforce.
+- Keep SHACL shape internals and S223 workarounds in
+  `docs/lifecycle/inference-and-validation.md`, and contributor/release
+  instructions in `CONTRIBUTING.md`. Never commit PR logs, checklists, or
+  deferred-feature backlogs into `docs/`.
+
+After ontology or doc edits:
+
+```sh
+make reference-docs             # regenerate docs/reference/ and template pages
+make local-docs                 # build Jupyter Book HTML + llms.txt
+```

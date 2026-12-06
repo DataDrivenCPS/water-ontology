@@ -1113,16 +1113,13 @@ WHERE {
         ] ;
         sh:message "A Filter shall have at least one outlet or bidirectional connection point carrying a medium other than air or electricity." ;
     ] ;
-    # Type as s223:Filter when it conforms to s223:Filter. sh:order 1 runs
-    # after the S223 rules (order 0) infer s223:cnx, which the S223 medium
-    # checks walk; without it every filter passes.
+    sh:order 1 ; # Let s223:ConnectableShape infer s223:cnx before checking s223:Filter.
     sh:rule [
         a sh:TripleRule ;
         sh:subject sh:this ;
         sh:predicate rdf:type ;
         sh:object s223:Filter ;
         sh:condition s223:Filter ;
-        sh:order 1 ;
     ] .
 
 # Part of the watr:Filter workaround; remove with it.

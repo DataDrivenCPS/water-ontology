@@ -2,37 +2,39 @@
 format: jb-book
 root: README.md
 parts:
-- caption: Explanation
+- caption: WaTr Data Model
   chapters:
-  - file: explanation/purpose_scope.md
-  - file: explanation/overview.md
-  - file: explanation/definitions.md
-  - file: explanation/processes.md
-  - file: explanation/equipment_function.md
-  - file: explanation/equipment_classes.md
-  - file: explanation/treatment_review.md
-  - file: explanation/pending_features.md
-  - file: explanation/system_processes.md
-  - file: explanation/flow_graph_sensor.md
-  - file: explanation/data_quality.md
-- caption: Tutorials
+  - file: model/design-principles.md
+  - file: model/equipment-and-connections.md
+  - file: model/media-and-composition.md
+  - file: model/treatment-function.md
+  - file: model/systems-and-trains.md
+  - file: model/sensors-and-telemetry.md
+  - file: model/data-quality.md
+- caption: Working with WaTr Models
   chapters:
-  - file: tutorials/creating-models.md
-  - file: tutorials/data-quality-tutorial.md
-- caption: Guides
+  - file: lifecycle/quickstart.md
+  - file: lifecycle/inference-and-validation.md
+  - file: lifecycle/querying.md
+  - file: lifecycle/versioning-and-extending.md
+- caption: Modeling Patterns & Applications
   chapters:
-  - file: guides/querying_treatment_function.md
-  - file: guides/todo.md
-  - file: explanation/treatment_model_work.md
+  - file: patterns/tanks-and-clarifiers.md
+  - file: patterns/filtration-and-membranes.md
+  - file: patterns/biological-trains.md
+  - file: patterns/thermal-separation.md
+  - file: patterns/data-quality-walkthrough.md
+  - file: patterns/flow-graph-sensor-placement.md
 - caption: Reference
   chapters:
-  - file: reference/ontology_documentation.md
-  - file: reference/model_documentation.md
+  - file: reference/index.md
+  - file: reference/relations_documentation.md
   - file: reference/equipment_documentation.md
   - file: reference/processes_documentation.md
   - file: reference/objectives_documentation.md
   - file: reference/process_objective_map.md
   - file: reference/substances_documentation.md
+  - file: reference/enumerations_documentation.md
   - file: libraries/index.rst
     sections:
     - file: libraries/templates/index.rst

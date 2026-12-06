@@ -10,17 +10,19 @@ kernelspec:
   name: python3
 ---
 
-# Exploring Data Quality Metadata
+# Data Quality and Outlier Detection
 
-WaTr describes measurement limits, sampling intervals, processing methods, and
-links to processed data. This tutorial loads temperature metadata, uses its
-configured limit to find an outlier, and compares raw and processed samples.
+This executable walkthrough shows how an analytics script uses WaTr data-quality
+metadata in practice: loading a temperature sensor's operating limit and
+derived-series links, querying the configured high limit to detect an outlier,
+and comparing raw, hourly-mean, and interpolated samples.
 
-Run these cells in order. The sample rows use a local application vocabulary;
-production systems usually keep time-series values in a historian and link
-properties to that storage using `s223:hasExternalReference`.
+In production, time-series readings live in a SCADA historian linked via
+`s223:hasExternalReference`. Here we attach a small set of illustrative rows in
+a local application namespace (`:Reading`, `:forProperty`, `:value`,
+`:timestamp`) so the notebook runs self-contained.
 
-## Load the metadata
+## 1. Load the Sensor and Data-Quality Metadata
 
 ```{code-cell} python
 from rdflib import Graph, Literal, Namespace
@@ -44,17 +46,20 @@ model = """
     watr:hasVariableRange :upperLimit ;
     watr:hasDropRate :dropRate ;
     watr:hasProcessedData :hourlyMean, :interpolated .
+
 :upperLimit a s223:QuantifiableProperty ;
     rdfs:label "Normal operating upper limit" ;
     qudt:hasQuantityKind quantitykind:Temperature ;
     qudt:hasUnit unit:DEG_C ;
     s223:hasAspect s223:Aspect-HighLimit ;
     s223:hasValue 100 .
+
 :dropRate a s223:QuantifiableProperty ;
     rdfs:label "Expected missing samples per hour" ;
     qudt:hasQuantityKind quantitykind:Frequency ;
     qudt:hasUnit unit:NUM-PER-HR ;
     s223:hasValue 10 .
+
 :hourlyMean a s223:QuantifiableProperty ;
     rdfs:label "Hourly mean temperature" ;
     qudt:hasQuantityKind quantitykind:Temperature ;
@@ -62,17 +67,20 @@ model = """
     s223:hasAspect watr:Aggregate-Mean ;
     watr:hasAggregation watr:Aggregation-Mean ;
     watr:hasTemporalResolution :oneHour .
+
 :oneHour a s223:QuantifiableProperty ;
     rdfs:label "Hourly output interval" ;
     qudt:hasQuantityKind quantitykind:Time ;
     qudt:hasUnit unit:HR ;
     s223:hasValue 1 .
+
 :interpolated a s223:QuantifiableProperty ;
     rdfs:label "Interpolated temperature" ;
     qudt:hasQuantityKind quantitykind:Temperature ;
     qudt:hasUnit unit:DEG_C ;
     s223:hasAspect watr:Interpolation-Linear ;
     watr:hasTemporalResolution :oneMinute .
+
 :oneMinute a s223:QuantifiableProperty ;
     rdfs:label "One-minute output interval" ;
     qudt:hasQuantityKind quantitykind:Time ;
@@ -83,17 +91,7 @@ g.parse(data=model, format="turtle")
 print(f"Loaded {len(g)} metadata statements.")
 ```
 
-The temperature limit uses `s223:Aspect-HighLimit`. Quantity kinds and units use
-`qudt:hasQuantityKind` and `qudt:hasUnit`. The hourly mean records both its
-processing method and aggregation semantics; the one-hour and one-minute
-properties describe output intervals. These annotations do not perform the
-aggregation or interpolation.
-
-## Add illustrative samples
-
-The samples below represent data already returned by a historian or processing
-pipeline. The local `:Reading`, `:forProperty`, `:value`, and `:timestamp` terms
-identify rows for this demonstration.
+## 2. Add Illustrative Historian Samples
 
 ```{code-cell} python
 samples = [
@@ -114,10 +112,11 @@ for name, property_node, value, timestamp in samples:
     g.add((reading, EX.timestamp, Literal(timestamp, datatype=XSD.dateTime)))
 ```
 
-## Query the configured operating limit
+## 3. Flag Readings Exceeding the Configured Operating Limit
 
-The query reads the limit from the metadata. It returns the 150°C sample because
-it exceeds the configured upper limit of 100°C.
+Because the high limit (`100 °C`) is stored in the graph with
+`watr:hasVariableRange` and `s223:Aspect-HighLimit`, the outlier query works
+without hard-coding any threshold:
 
 ```{code-cell} python
 outliers = list(g.query("""
@@ -125,10 +124,13 @@ PREFIX : <urn:example/data-quality#>
 PREFIX s223: <http://data.ashrae.org/standard223#>
 PREFIX watr: <https://watermetadata.org/ontology/watr#>
 SELECT ?reading ?value ?timestamp ?upper WHERE {
-  ?property watr:hasVariableRange ?limit .
-  ?limit s223:hasAspect s223:Aspect-HighLimit; s223:hasValue ?upper .
-  ?reading :forProperty ?property; :value ?value; :timestamp ?timestamp .
-  FILTER (?value > ?upper)
+    ?property watr:hasVariableRange ?limit .
+    ?limit s223:hasAspect s223:Aspect-HighLimit ;
+           s223:hasValue ?upper .
+    ?reading :forProperty ?property ;
+             :value ?value ;
+             :timestamp ?timestamp .
+    FILTER (?value > ?upper)
 }
 ORDER BY ?timestamp
 """))
@@ -137,22 +139,20 @@ for row in outliers:
     print(f"{row.timestamp}: {row.value}°C exceeds {row.upper}°C")
 ```
 
-This query compares samples with an operating limit. SHACL validation of the
-metadata graph is a separate check, and WaTr does not infer permit compliance
-from these annotations.
-
-## Compare raw and processed samples
+## 4. Compare Raw and Processed Series
 
 ```{code-cell} python
 comparison = list(g.query("""
 PREFIX : <urn:example/data-quality#>
 SELECT ?kind ?value ?timestamp WHERE {
-  VALUES (?property ?kind) {
-    (:t1_temp "Raw")
-    (:hourlyMean "Hourly mean")
-    (:interpolated "Interpolated")
-  }
-  ?reading :forProperty ?property; :value ?value; :timestamp ?timestamp .
+    VALUES (?property ?kind) {
+        (:t1_temp "Raw")
+        (:hourlyMean "Hourly mean")
+        (:interpolated "Interpolated")
+    }
+    ?reading :forProperty ?property ;
+             :value ?value ;
+             :timestamp ?timestamp .
 }
 ORDER BY ?timestamp ?kind
 """))
@@ -161,6 +161,8 @@ for row in comparison:
     print(f"{row.timestamp} | {row.kind}: {row.value}°C")
 ```
 
-See [Data Quality Metadata](../explanation/data_quality.md) for the relations and
-processing vocabulary, and [Creating a Model](creating-models.md) for SHACL
-validation and inference.
+See [Data Quality and Processed Data](../model/data-quality.md) for the full
+metadata vocabulary,
+{download}`data-quality-temperature.ttl <../../examples/data-quality-temperature.ttl>`
+for the validated Turtle model (including the observing `TemperatureSensor`),
+and [Quickstart](../lifecycle/quickstart.md) for SHACL validation.

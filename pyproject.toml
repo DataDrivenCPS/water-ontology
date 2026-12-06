@@ -1,24 +1,23 @@
 [project]
 name = "water-ontology"
 version = "0.1.0"
-description = "Add your description here"
+description = "Water Treatment (WaTr) Ontology extending ASHRAE 223P"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "ontoenv>=0.6.1,<0.7",
     "rdflib>=7.0.0",
-    "brick-tq-shacl==0.4.0a7",
     "jupyterlab>=4.2.5",
     "jupyterlab-rise>=0.42.0",
     "ipykernel>=6.29.5",
     "jupyter-book>=1.0.3,<2",
-    "sphinx-autodoc-bmotif>=0.2.1",
+    "buildingmotif",
     "sphinx-toolbox>=3.8.1",
     "sphinx-tabs>=3.4.5",
     "networkx>=3.4.2",
     "pydotplus>=2.0.2",
     "graphviz>=0.21",
-    "pyshifty>=0.5.1",
+    "pyshifty>=0.7",
 ]
 
 [build-system]
@@ -28,8 +27,6 @@ build-backend = "hatchling.build"
 [tool.uv.sources]
 buildingmotif = { git = "https://github.com/NREL/buildingmotif.git", rev = "develop" }
 
-[tool.uv]
-override-dependencies = ["brick-tq-shacl==0.4.0"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

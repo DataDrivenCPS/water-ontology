@@ -22,7 +22,7 @@ process could never validate. An ancestor whose slot is a
 require a process unrelated to it: the instance simply carries both. That is the
 "outcome + mechanism" pattern (``Thickener``/``BeltThickener``,
 ``DewateringUnit``/``BeltFilterPress``) documented in
-``docs/explanation/processes.md``, and it is deliberately not a refinement.
+``docs/model/treatment-function.md``, and it is deliberately not a refinement.
 
 So a failure here means a genuine contradiction -- an equipment that no instance
 can satisfy -- not merely a subclass that adds a process of its own.

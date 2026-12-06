@@ -219,7 +219,7 @@ def test_legacy_solids_objective_remains_compatible(ontology_shapes_graph):
 
 # Execute the published query so its override semantics stay usable by consumers.
 def _effective_targets(graph, objective):
-    guide = (Path(__file__).parents[1] / "docs/guides/querying_treatment_function.md").read_text()
+    guide = (Path(__file__).parents[1] / "docs/lifecycle/querying.md").read_text()
     section = guide.split("## Find equipment by constituent", 1)[1]
     query = section.split("```sparql", 1)[1].split("```", 1)[0]
     prefixes = """
