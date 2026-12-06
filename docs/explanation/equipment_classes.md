@@ -163,10 +163,10 @@ see [pending features](pending_features.md#watr-filters-as-s223-filters).
 - **Filtration process** (Violation): at least one `Process-Filtration`.
   `watr:ClassDefaultsRule` supplies it when none is stated.
 - **Reflection rule** (SHACL-AF triple rule): types a `watr:Filter` as
-  `s223:Filter` when it conforms to `s223:Filter`. It has `sh:order 1` so that it
-  runs after the S223 rules infer the `s223:cnx` links that the S223 medium
-  checks walk. A filter with air or electrical ports does not conform, so it is
-  not typed `s223:Filter` and draws no S223 violation.
+  `s223:Filter` when it conforms to `s223:Filter`. The `watr:Filter` shape has
+  `sh:order 1` so the rule sees the `s223:cnx` links inferred by
+  `s223:ConnectableShape` at order 0. Air-scoured and powered filters that fail
+  the S223 medium check retain their `watr:Filter` classification.
 - **Workaround marker** (Info): a filter that is not typed `s223:Filter` and has
   an air or electrical port. "Workaround: {$this} has a connection point with
   medium {?medium}, which s223:Filter does not accept beside another medium."
