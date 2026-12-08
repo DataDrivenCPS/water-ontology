@@ -11,7 +11,7 @@
     owl:imports <https://watermetadata.org/ontology/watr> ;
     rdfs:label "UV disinfection system" .
 
-# The walkthrough model in docs/explanation/processes.md. The outer unit is an
+# The walkthrough model in docs/model/equipment-and-connections.md. The outer unit is an
 # UltravioletLightUnit, not a bare UnitProcess: S223 warns when equipment
 # contains equipment of its own class branch, and the plug flow reactor inside
 # is itself a UnitProcess. The class supplies UV irradiation and disinfection.

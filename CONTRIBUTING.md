@@ -237,7 +237,7 @@ Use qualified constraints for class-specific requirements; keep the general
 process-value type guard. SHACL-AF inference supplies class-required processes
 and objectives, including when a locally typed value already satisfies a slot.
 `tests/test_processtype_consistency.py` checks the unqualified ancestor constraints.
-See the [process requirements](docs/explanation/processes.md#abstract-and-concrete-process-requirements).
+See [Treatment Function](docs/model/treatment-function.md) and [Inference and Validation](docs/lifecycle/inference-and-validation.md).
 
 Add an example under `examples/` demonstrating any substantive new term. If the
 change makes a previously valid pattern invalid, add a case to
